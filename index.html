@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copy text</title>
+<style>
+  :root { color-scheme: light dark; }
+  body {
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    display: grid; place-items: center;
+    min-height: 100dvh; margin: 0; padding: 2rem;
+    background: Canvas;
+  }
+  .card {
+    max-width: 720px; width: 100%;
+    border: 1px solid #ddd; border-radius: 16px;
+    padding: 20px; box-shadow: 0 4px 20px rgba(0,0,0,.06);
+    background: Canvas;
+  }
+  h1 { margin: 0 0 .5rem 0; }
+  #text {
+    width: 100%; min-height: 320px;
+    border: 1px solid #eee; border-radius: 12px;
+    padding: 12px; font-size: 14px; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    white-space: pre; /* preserve spacing */
+  }
+  button {
+    width: 100%; font-size: 18px; padding: 14px;
+    border-radius: 12px; border: 0; cursor: pointer;
+  }
+  #msg { margin: .75rem 0 0 0; min-height: 1.25em; }
+</style>
+
+<div class="card" role="region" aria-label="Copy text tool">
+  <h1>Copy text</h1>
+  <p>Tap the button below to copy the text to your clipboard.</p>
+
+  <!-- Your text -->
+  <textarea id="text" readonly>amp = .04;
+freq = 1.8;
+decay = 3;
+n = 0;
+time_max = 3;
+
+if (numKeys > 0) {
+    n = nearestKey(time).index;
+    if (key(n).time > time) {
+        n--;
+    }
+}
+
+if (n == 0) {
+    t = 0;
+} else {
+    t = time - key(n).time;
+}
+
+if (n > 0 && t &lt; time_max) {
+    v = velocityAtTime(key(n).time - thisComp.frameDuration / 10);
+    
+    // Ease Out Factor (starts at 1, gradually reduces to 0)
+    easeFactor = easeOut(t, 0, time_max, 1, 0);
+    
+    value + v * amp * Math.sin(freq * t * 2 * Math.PI) / Math.exp(decay * t) * easeFactor;
+} else {
+    value;
+}</textarea>
+
+  <br><br>
+  <button id="copy" aria-label="Copy to clipboard">Copy now</button>
+  <p id="msg" aria-live="polite"></p>
+</div>
+
+<script>
+  const txt = document.getElementById('text');
+  const btn = document.getElementById('copy');
+  const msg = document.getElementById('msg');
+
+  function copyFallback() {
+    txt.removeAttribute('readonly');
+    txt.select();
+    document.execCommand('copy');
+    txt.setAttribute('readonly', '');
+  }
+
+  btn.addEventListener('click', async () => {
+    const content = txt.value;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(content);
+      } else {
+        copyFallback();
+      }
+      msg.textContent = '✅ Copied!';
+    } catch {
+      msg.textContent = '❌ Could not copy. Long-press to select manually.';
+    }
+  });
+</script>
+</html>
